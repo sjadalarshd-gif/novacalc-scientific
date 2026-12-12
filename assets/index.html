@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>NovaCalc Scientific</title>
+<style>
+  :root {
+    --bg-dark: #05030b;
+    --violet-glow: #8a4fff;
+    --lavender: #c69eff;
+    --glass-bg: linear-gradient(155deg, rgba(96, 66, 185, 0.30) 0%, rgba(22, 16, 46, 0.72) 55%, rgba(10, 8, 22, 0.88) 100%);
+    --glass-card: linear-gradient(160deg, rgba(110, 76, 206, 0.28) 0%, rgba(20, 15, 44, 0.74) 48%, rgba(11, 8, 25, 0.90) 100%);
+    --glass-btn: linear-gradient(160deg, rgba(92, 64, 175, 0.28) 0%, rgba(21, 16, 44, 0.76) 60%, rgba(12, 9, 26, 0.88) 100%);
+    --glass-sci: linear-gradient(160deg, rgba(72, 48, 146, 0.24) 0%, rgba(18, 13, 38, 0.78) 65%, rgba(10, 7, 22, 0.90) 100%);
+    --glass-op: linear-gradient(155deg, rgba(128, 86, 232, 0.38) 0%, rgba(36, 24, 78, 0.80) 65%, rgba(18, 12, 42, 0.92) 100%);
+    --highlight-bloom: radial-gradient(120% 90% at 50% 0%, #dfc7ff 0%, #a066ff 34%, #5e2cd0 72%, #291860 100%);
+    --border-soft: rgba(206, 184, 255, 0.18);
+    --border-bright: rgba(235, 220, 255, 0.42);
+    --text-main: #ffffff;
+    --text-muted: rgba(215, 204, 244, 0.66);
+    --text-dim: rgba(190, 176, 230, 0.42);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-dark);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    color: var(--text-main);
+  }
+
+  /* Signature Neon Violet Left-Edge Bloom + Dark Dot-Matrix Canvas */
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(95% 78% at -8% 28%, rgba(154, 96, 255, 0.78) 0%, rgba(114, 52, 245, 0.48) 32%, rgba(44, 18, 108, 0.24) 60%, rgba(5, 3, 11, 0) 86%),
+      radial-gradient(65% 55% at 12% 84%, rgba(110, 48, 240, 0.44) 0%, rgba(36, 14, 92, 0.18) 48%, rgba(5, 3, 11, 0) 78%),
+      linear-gradient(115deg, #1b0b42 0%, #0a0618 46%, #040308 100%);
+  }
+
+  .bg-dots {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background-image: radial-gradient(rgba(210, 190, 255, 0.14) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+
+  .app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 460px;
+    height: 100%;
+    margin: 0 auto;
+    padding: max(env(safe-area-inset-top), 12px) 14px max(env(safe-area-inset-bottom), 14px) 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ---- TOP PILL HEADER (Matches "Main Wallet / **** 2440" card) ---- */
+  .top-pill {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 26px;
+    background: var(--glass-bg);
+    border: 1px solid var(--border-soft);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 0 8px 24px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    flex-shrink: 0;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, rgba(190, 152, 255, 0.35), rgba(60, 34, 130, 0.45));
+    border: 1px solid rgba(220, 200, 255, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+  }
+
+  .brand-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    line-height: 1.15;
+    color: #fff;
+  }
+
+  .brand-sub {
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: var(--text-muted);
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    margin-top: 2px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .pill-chip {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 15px;
+    border: 1px solid var(--border-soft);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.16s ease;
+  }
+
+  .pill-chip.active {
+    background: var(--highlight-bloom);
+    border-color: var(--border-bright);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(154, 96, 255, 0.55);
+  }
+
+  .icon-circle-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .icon-circle-btn:active {
+    transform: scale(0.92);
+    background: rgba(160, 102, 255, 0.35);
+  }
+
+  /* ---- MAIN DISPLAY CARD (Matches "Wallet Balance / $8,450.75" card) ---- */
+  .display-card {
+    border-radius: 28px;
+    background: var(--glass-card);
+    border: 1px solid var(--border-soft);
+    box-shadow: inset 0 1px 1.5px rgba(255, 255, 255, 0.20), 0 14px 32px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    padding: 13px 16px 12px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 144px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .display-card::before {
+    content: "";
+    position: absolute;
+    left: -20%;
+    top: -45%;
+    width: 70%;
+    height: 120%;
+    background: radial-gradient(circle, rgba(162, 104, 255, 0.20) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .disp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .disp-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.2px;
+  }
+
+  .disp-expr {
+    position: relative;
+    z-index: 1;
+    font-size: 15px;
+    color: rgba(226, 214, 255, 0.78);
+    text-align: right;
+    min-height: 22px;
+    white-space: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    letter-spacing: 0.4px;
+    margin-top: 4px;
+  }
+  .disp-expr::-webkit-scrollbar { display: none; }
+
+  /* Dot-Matrix LED Main Numeral Container */
+  .dot-display-wrap {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    margin: 4px 0 6px 0;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  #dotResultSvg {
+    height: 42px;
+    max-width: 100%;
+    display: block;
+    filter: drop-shadow(0 0 8px rgba(205, 175, 255, 0.45));
+  }
+
+  .disp-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .disp-meta-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace;
+    color: var(--text-muted);
+    letter-spacing: 0.8px;
+  }
+
+  .mem-pill {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(210, 190, 255, 0.16);
+    color: #e6dbff;
+    font-size: 10px;
+    display: none;
+  }
+  .mem-pill.visible { display: inline-block; }
+
+  /* Live Dot-Matrix Indicator Grid (Inspired by Weekly Spending / Savings Rate dot matrix!) */
+  .mini-matrix {
+    display: grid;
+    grid-template-columns: repeat(7, 4px);
+    grid-template-rows: repeat(3, 4px);
+    gap: 3px;
+  }
+  .m-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(205, 188, 255, 0.22);
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .m-dot.lit {
+    background: #ffffff;
+    box-shadow: 0 0 5px rgba(215, 190, 255, 0.9);
+  }
+
+  /* ---- QUICK ACTION PILLS (Matches "Buy + | Send -> | Swap" row!) ---- */
+  .quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .quick-btn {
+    height: 40px;
+    border-radius: 20px;
+    background: var(--glass-bg);
+    border: 1px solid var(--border-soft);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .quick-btn:active {
+    transform: scale(0.95);
+    border-color: var(--border-bright);
+  }
+
+  .quick-btn.active {
+    background: var(--highlight-bloom);
+    border-color: var(--border-bright);
+    box-shadow: 0 4px 16px rgba(138, 79, 255, 0.45);
+  }
+
+  .quick-btn span.q-ico {
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  /* ---- SCIENTIFIC FUNCTION DECK (3x5 sleek frosted squircles) ---- */
+  .sci-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .sci-btn {
+    height: 38px;
+    border-radius: 15px;
+    background: var(--glass-sci);
+    border: 1px solid rgba(196, 174, 255, 0.15);
+    box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.12);
+    color: rgba(236, 228, 255, 0.92);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.09s ease, background 0.12s ease, border-color 0.12s ease;
+  }
+
+  .sci-btn:active {
+    transform: scale(0.93);
+    background: rgba(138, 79, 255, 0.42);
+    border-color: var(--border-bright);
+  }
+
+  .sci-btn sup { font-size: 9px; margin-left: 1px; }
+
+  /* ---- MAIN NUMERIC + OPERATOR KEYPAD (Matches rounded obsidian squircles + Glowing Bloom =) ---- */
+  .main-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .key {
+    border-radius: 22px;
+    background: var(--glass-btn);
+    border: 1px solid var(--border-soft);
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 6px 18px rgba(0, 0, 0, 0.30);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.09s ease, background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .key:active {
+    transform: scale(0.94);
+    border-color: var(--border-bright);
+    background: linear-gradient(155deg, rgba(145, 96, 255, 0.48), rgba(34, 22, 76, 0.85));
+  }
+
+  .key.fn-key {
+    color: #d6c2ff;
+    font-size: 18px;
+    font-weight: 600;
+    background: linear-gradient(155deg, rgba(112, 74, 210, 0.30) 0%, rgba(25, 18, 54, 0.78) 60%, rgba(14, 10, 32, 0.90) 100%);
+  }
+
+  .key.op-key {
+    background: var(--glass-op);
+    border-color: rgba(208, 182, 255, 0.25);
+    color: #ede4ff;
+    font-size: 25px;
+    font-weight: 400;
+  }
+
+  .key.zero-key {
+    grid-column: span 2;
+    justify-content: flex-start;
+    padding-left: 28px;
+  }
+
+  /* Signature Lavender-Violet Radiant Bloom Button (Matches "48% Savings Rate" card!) */
+  .key.eq-key {
+    background: var(--highlight-bloom);
+    border: 1px solid var(--border-bright);
+    box-shadow: inset 0 1.5px 3px rgba(255, 255, 255, 0.45), 0 8px 26px rgba(138, 79, 255, 0.50);
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 600;
+  }
+
+  .key.eq-key:active {
+    transform: scale(0.94);
+    box-shadow: 0 4px 16px rgba(160, 102, 255, 0.75);
+  }
+
+  /* ---- HISTORY OVERLAY DRAWER ---- */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(4, 2, 12, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    width: 100%;
+    max-width: 460px;
+    max-height: 70vh;
+    border-radius: 30px 30px 0 0;
+    background: linear-gradient(170deg, rgba(64, 42, 134, 0.92) 0%, rgba(16, 11, 34, 0.97) 45%, #070511 100%);
+    border-top: 1px solid var(--border-bright);
+    padding: 16px 18px max(env(safe-area-inset-bottom), 20px) 18px;
+    transform: translateY(100%);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .drawer-backdrop.open .drawer {
+    transform: translateY(0);
+  }
+
+  .drawer-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .drawer-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .history-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 52vh;
+  }
+
+  .hist-item {
+    padding: 11px 14px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border-soft);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+  }
+  .hist-item:active { background: rgba(145, 96, 255, 0.25); }
+  .hist-expr { font-size: 12.5px; color: var(--text-muted); }
+  .hist-res { font-size: 18px; font-weight: 600; color: #fff; font-family: ui-monospace, "SF Mono", monospace; }
+
+  .toast {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-12px);
+    z-index: 30;
+    padding: 7px 16px;
+    border-radius: 20px;
+    background: var(--highlight-bloom);
+    border: 1px solid var(--border-bright);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 22px rgba(138, 79, 255, 0.5);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-height: 670px) {
+    .app { gap: 7px; padding-top: 8px; padding-bottom: 8px; }
+    .display-card { min-height: 122px; padding: 10px 14px; }
+    .dot-display-wrap { height: 38px; }
+    #dotResultSvg { height: 34px; }
+    .quick-btn { height: 34px; }
+    .sci-btn { height: 32px; font-size: 12px; }
+    .key { font-size: 19px; border-radius: 18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-canvas"></div>
+  <div class="bg-dots"></div>
+  <div class="toast" id="toast">Copied</div>
+
+  <div class="app">
+    <!-- Top Pill Header -->
+    <div class="top-pill">
+      <div class="brand-left">
+        <div class="brand-badge">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 5H7l6 7-6 7h11"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">NovaCalc</div>
+          <div class="brand-sub" id="modeSubtitle">SCI · DEG · 64-BIT</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="pill-chip active" id="angleBtn" onclick="toggleAngle()">DEG</button>
+        <button class="icon-circle-btn" onclick="openHistory()" aria-label="History">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Glass Display Card with Dot-Matrix LED Numerals -->
+    <div class="display-card">
+      <div class="disp-top">
+        <span class="disp-label" id="dispStatus">Scientific Display</span>
+        <span class="disp-label" id="sciPreview" style="font-family: ui-monospace, monospace; font-size: 11px;">ANS: 0</span>
+      </div>
+      <div class="disp-expr" id="exprDisplay"></div>
+      <div class="dot-display-wrap" onclick="copyResult()" title="Tap to copy">
+        <svg id="dotResultSvg" viewBox="0 0 60 7" preserveAspectRatio="xMaxYMid meet"></svg>
+      </div>
+      <div class="disp-bottom">
+        <div class="disp-meta-left">
+          <span id="subStat">+0.00E0</span>
+          <span class="mem-pill" id="memBadge">M: 0</span>
+        </div>
+        <div class="mini-matrix" id="miniMatrix"></div>
+      </div>
+    </div>
+
+    <!-- Quick Action Pills (Buy/Send/Swap inspired) -->
+    <div class="quick-row">
+      <button class="quick-btn" id="secondBtn" onclick="toggleSecond()">
+        <span>2nd</span><span class="q-ico">⇅</span>
+      </button>
+      <button class="quick-btn" onclick="memAction('M+')">
+        <span>M+</span><span class="q-ico">+</span>
+      </button>
+      <button class="quick-btn" onclick="memAction('MR')">
+        <span>MR</span><span class="q-ico">→</span>
+      </button>
+      <button class="quick-btn" onclick="memAction('MC')">
+        <span>MC</span><span class="q-ico">×</span>
+      </button>
+    </div>
+
+    <!-- Scientific Function Grid (15 buttons, flips on 2nd) -->
+    <div class="sci-grid" id="sciGrid"></div>
+
+    <!-- Main 4x5 Keypad -->
+    <div class="main-grid">
+      <button class="key fn-key" onclick="clearAll()">AC</button>
+      <button class="key fn-key" onclick="toggleSign()">±</button>
+      <button class="key fn-key" onclick="backspace()">⌫</button>
+      <button class="key op-key" onclick="appendOp('÷')">÷</button>
+
+      <button class="key" onclick="appendChar('7')">7</button>
+      <button class="key" onclick="appendChar('8')">8</button>
+      <button class="key" onclick="appendChar('9')">9</button>
+      <button class="key op-key" onclick="appendOp('×')">×</button>
+
+      <button class="key" onclick="appendChar('4')">4</button>
+      <button class="key" onclick="appendChar('5')">5</button>
+      <button class="key" onclick="appendChar('6')">6</button>
+      <button class="key op-key" onclick="appendOp('−')">−</button>
+
+      <button class="key" onclick="appendChar('1')">1</button>
+      <button class="key" onclick="appendChar('2')">2</button>
+      <button class="key" onclick="appendChar('3')">3</button>
+      <button class="key op-key" onclick="appendOp('+')">+</button>
+
+      <button class="key zero-key" onclick="appendChar('0')">0</button>
+      <button class="key" onclick="appendChar('.')">.</button>
+      <button class="key eq-key" onclick="evaluateExpr()">=</button>
+    </div>
+  </div>
+
+  <!-- History Glass Drawer -->
+  <div class="drawer-backdrop" id="historyBackdrop" onclick="closeHistory(event)">
+    <div class="drawer" onclick="event.stopPropagation()">
+      <div class="drawer-hdr">
+        <div class="drawer-title">Calculation History</div>
+        <div style="display:flex;gap:8px;">
+          <button class="pill-chip" onclick="clearHistory()">Clear</button>
+          <button class="icon-circle-btn" onclick="closeHistory()" style="width:30px;height:30px;">✕</button>
+        </div>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </div>
+  </div>
+
+<script>
+// ==================== 5x7 DOT-MATRIX FONT GLYPHS (Offline Crisp LED Numerals!) ====================
+const GLYPHS = {
+  '0': ["01110","10001","10011","10101","11001","10001","01110"],
+  '1': ["00100","01100","00100","00100","00100","00100","01110"],
+  '2': ["01110","10001","00001","00110","01000","10000","11111"],
+  '3': ["01110","10001","00001","00110","00001","10001","01110"],
+  '4': ["00010","00110","01010","10010","11111","00010","00010"],
+  '5': ["11111","10000","11110","00001","00001","10001","01110"],
+  '6': ["00110","01000","10000","11110","10001","10001","01110"],
+  '7': ["11111","00001","00010","00100","01000","01000","01000"],
+  '8': ["01110","10001","10001","01110","10001","10001","01110"],
+  '9': ["01110","10001","10001","01111","00001","00010","01100"],
+  '.': ["00","00","00","00","00","11","11"],
+  ',': ["00","00","00","00","01","01","10"],
+  '-': ["0000","0000","0000","1111","0000","0000","0000"],
+  '−': ["0000","0000","0000","1111","0000","0000","0000"],
+  '+': ["00000","00100","00100","11111","00100","00100","00000"],
+  'e': ["00000","01110","10001","11111","10000","10001","01110"],
+  'E': ["11111","10000","10000","11110","10000","10000","11111"],
+  'r': ["00000","00000","10110","11001","10000","10000","10000"],
+  'o': ["00000","00000","01110","10001","10001","10001","01110"],
+  '∞': ["0000000","0110110","1001001","1001001","0110110","0000000","0000000"],
+  'π': ["00000","11111","01010","01010","01010","01010","10001"],
+  ' ': ["00","00","00","00","00","00","00"],
+  'N': ["10001","11001","10101","10011","10001","10001","10001"],
+  'a': ["00000","00000","01110","00001","01111","10001","01111"],
+};
+
+function renderDotDisplay(str) {
+  const svg = document.getElementById('dotResultSvg');
+  const text = String(str || '0');
+  let x = 0;
+  const circles = [];
+  const gap = 1.45;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const g = GLYPHS[ch] || GLYPHS[' '];
+    const gw = g[0].length;
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < gw; c++) {
+        if (g[r][c] === '1') {
+          circles.push(`<circle cx="${(x + c + 0.5).toFixed(2)}" cy="${(r + 0.5).toFixed(2)}" r="0.41" fill="#FFFFFF"/>`);
+        }
+      }
+    }
+    x += gw + gap;
+  }
+  const totalW = Math.max(8, x - gap + 0.4);
+  svg.setAttribute('viewBox', `0 0 ${totalW.toFixed(2)} 7.2`);
+  svg.innerHTML = circles.join('');
+}
+
+// ==================== SCIENTIFIC FUNCTION DECK DEFINITIONS ====================
+const SCI_PRIMARY = [
+  { lbl: 'sin', act: () => appendFunc('sin(') },
+  { lbl: 'cos', act: () => appendFunc('cos(') },
+  { lbl: 'tan', act: () => appendFunc('tan(') },
+  { lbl: 'log', act: () => appendFunc('log(') },
+  { lbl: 'ln',  act: () => appendFunc('ln(') },
+  { lbl: 'x<sup>2</sup>', act: () => appendOp('^2') },
+  { lbl: 'x<sup>y</sup>', act: () => appendOp('^') },
+  { lbl: '√x',  act: () => appendFunc('√(') },
+  { lbl: 'x!',  act: () => appendPostfix('!') },
+  { lbl: '1/x', act: () => applyUnary('1/(') },
+  { lbl: '(',   act: () => appendChar('(') },
+  { lbl: ')',   act: () => appendChar(')') },
+  { lbl: 'π',   act: () => appendChar('π') },
+  { lbl: 'e',   act: () => appendChar('e') },
+  { lbl: '%',   act: () => appendPostfix('%') },
+];
+
+const SCI_SECOND = [
+  { lbl: 'sin<sup>-1</sup>', act: () => appendFunc('asin(') },
+  { lbl: 'cos<sup>-1</sup>', act: () => appendFunc('acos(') },
+  { lbl: 'tan<sup>-1</sup>', act: () => appendFunc('atan(') },
+  { lbl: '10<sup>x</sup>',   act: () => appendFunc('10^(') },
+  { lbl: 'e<sup>x</sup>',    act: () => appendFunc('exp(') },
+  { lbl: 'x<sup>3</sup>',    act: () => appendOp('^3') },
+  { lbl: '∛x',               act: () => appendFunc('cbrt(') },
+  { lbl: '|x|',              act: () => appendFunc('abs(') },
+  { lbl: 'EE',               act: () => appendOp('×10^') },
+  { lbl: 'Ans',              act: () => appendChar('Ans') },
+  { lbl: 'sinh',             act: () => appendFunc('sinh(') },
+  { lbl: 'cosh',             act: () => appendFunc('cosh(') },
+  { lbl: 'tanh',             act: () => appendFunc('tanh(') },
+  { lbl: 'log<sub>2</sub>',  act: () => appendFunc('log2(') },
+  { lbl: 'Rnd',              act: () => appendChar(String(Number(Math.random().toFixed(4)))) },
+];
+
+// ==================== APP STATE ====================
+let expr = '';
+let currentVal = '0';
+let lastAns = 0;
+let memory = 0;
+let degMode = true;
+let secondMode = false;
+let justEvaluated = false;
+let history = [];
+
+try {
+  const saved = localStorage.getItem('novacalc_hist_v1');
+  if (saved) history = JSON.parse(saved);
+} catch (e) {}
+
+function haptic(ms = 12) {
+  try {
+    if (window.AndroidBridge && window.AndroidBridge.vibrate) {
+      window.AndroidBridge.vibrate(ms);
+    } else if (navigator.vibrate) {
+      navigator.vibrate(ms);
+    }
+  } catch (e) {}
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 1350);
+}
+
+// ==================== MINI LED MATRIX ANIMATION ====================
+function initMiniMatrix() {
+  const box = document.getElementById('miniMatrix');
+  box.innerHTML = '';
+  for (let i = 0; i < 21; i++) {
+    const d = document.createElement('div');
+    d.className = 'm-dot';
+    box.appendChild(d);
+  }
+  updateMiniMatrix(1);
+}
+
+function updateMiniMatrix(seed) {
+  const dots = document.querySelectorAll('#miniMatrix .m-dot');
+  const litCount = Math.max(3, Math.min(18, (Math.abs(Math.floor(seed)) % 14) + 4));
+  dots.forEach((d, idx) => {
+    const col = idx % 7;
+    const row = Math.floor(idx / 7);
+    const barH = ((col * 3 + seed) % 3) + 1;
+    const active = (2 - row) < barH && idx < litCount + 4;
+    d.classList.toggle('lit', active);
+  });
+}
+
+// ==================== RENDER SCI DECK ====================
+function renderSciGrid() {
+  const grid = document.getElementById('sciGrid');
+  const list = secondMode ? SCI_SECOND : SCI_PRIMARY;
+  grid.innerHTML = '';
+  list.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'sci-btn';
+    b.innerHTML = item.lbl;
+    b.onclick = () => { haptic(10); item.act(); };
+    grid.appendChild(b);
+  });
+}
+
+// ==================== SAFE SCIENTIFIC MATH PARSER ====================
+function factorial(n) {
+  if (n < 0 || !Number.isFinite(n)) return NaN;
+  if (n > 170) return Infinity;
+  if (Number.isInteger(n)) {
+    let r = 1;
+    for (let i = 2; i <= n; i++) r *= i;
+    return r;
+  }
+  // Lanczos Gamma approximation for non-integer factorial
+  return gamma(n + 1);
+}
+
+function gamma(z) {
+  const p = [676.5203681218851, -1259.1392167224028, 771.32342877765313,
+    -176.61502916214059, 12.507343278686905, -0.13857109526572012,
+    9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+  z -= 1;
+  let x = 0.99999999999980993;
+  for (let i = 0; i < p.length; i++) x += p[i] / (z + i + 1);
+  const t = z + p.length - 0.5;
+  return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+}
+
+function cleanFloat(n) {
+  if (!Number.isFinite(n)) return n;
+  if (Math.abs(n) < 1e-13) return 0;
+  return Number(n.toPrecision(12));
+}
+
+function formatNumber(n) {
+  if (Number.isNaN(n)) return 'Error';
+  if (!Number.isFinite(n)) return n > 0 ? '∞' : '-∞';
+  const c = cleanFloat(n);
+  const abs = Math.abs(c);
+  if (abs !== 0 && (abs >= 1e10 || abs < 1e-6)) {
+    return c.toExponential(5).replace('+', '');
+  }
+  const parts = String(c).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return parts.join('.');
+}
+
+function computeExpression(raw) {
+  if (!raw || !raw.trim()) return 0;
+  let s = raw
+    .replace(/×/g, '*')
+    .replace(/÷/g, '/')
+    .replace(/−/g, '-')
+    .replace(/√/g, 'sqrt')
+    .replace(/∛/g, 'cbrt');
+
+  // Auto-close unmatched parentheses
+  let open = (s.match(/\(/g) || []).length;
+  let close = (s.match(/\)/g) || []).length;
+  while (open > close) { s += ')'; close++; }
+
+  // Tokenize
+  const tokens = [];
+  let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/[0-9.]/.test(ch)) {
+      let num = '';
+      while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+      if (i < s.length && (s[i] === 'e' || s[i] === 'E') && i + 1 < s.length && /[0-9+\-]/.test(s[i+1])) {
+        num += s[i++];
+        if (s[i] === '+' || s[i] === '-') num += s[i++];
+        while (i < s.length && /[0-9]/.test(s[i])) num += s[i++];
+      }
+      tokens.push({ t: 'num', v: parseFloat(num) });
+      continue;
+    }
+    if (ch === 'π') { tokens.push({ t: 'num', v: Math.PI }); i++; continue; }
+    if (/[a-zA-Z]/.test(ch)) {
+      let id = '';
+      while (i < s.length && /[a-zA-Z0-9]/.test(s[i])) id += s[i++];
+      if (id === 'e') tokens.push({ t: 'num', v: Math.E });
+      else if (id === 'Ans') tokens.push({ t: 'num', v: lastAns });
+      else tokens.push({ t: 'fn', v: id });
+      continue;
+    }
+    if ('+-*/^()!%'.includes(ch)) {
+      tokens.push({ t: 'op', v: ch });
+      i++; continue;
+    }
+    throw new Error('Syntax');
+  }
+
+  // Insert implicit multiplication: e.g. 2π, 2(3), (2)(3), 2sin(30), π(2), 5!2
+  const expanded = [];
+  for (let k = 0; k < tokens.length; k++) {
+    const cur = tokens[k];
+    if (k > 0) {
+      const prev = tokens[k - 1];
+      const prevVal = prev.t === 'num' || (prev.t === 'op' && (prev.v === ')' || prev.v === '!' || prev.v === '%'));
+      const curStarts = cur.t === 'num' || cur.t === 'fn' || (cur.t === 'op' && cur.v === '(');
+      if (prevVal && curStarts) {
+        expanded.push({ t: 'op', v: '*' });
+      }
+    }
+    expanded.push(cur);
+  }
+
+  let pos = 0;
+  function peek() { return expanded[pos]; }
+  function next() { return expanded[pos++]; }
+
+  function parseAdd() {
+    let left = parseMul();
+    while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+      const op = next().v;
+      const right = parseMul();
+      left = op === '+' ? left + right : left - right;
+    }
+    return left;
+  }
+
+  function parseMul() {
+    let left = parseUnary();
+    while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+      const op = next().v;
+      const right = parseUnary();
+      left = op === '*' ? left * right : left / right;
+    }
+    return left;
+  }
+
+  function parseUnary() {
+    if (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+      const op = next().v;
+      const val = parseUnary();
+      return op === '-' ? -val : val;
+    }
+    return parsePow();
+  }
+
+  function parsePow() {
+    let base = parsePostfix();
+    if (peek() && peek().t === 'op' && peek().v === '^') {
+      next();
+      const exp = parseUnary();
+      base = Math.pow(base, exp);
+    }
+    return base;
+  }
+
+  function parsePostfix() {
+    let val = parsePrimary();
+    while (peek() && peek().t === 'op' && (peek().v === '!' || peek().v === '%')) {
+      const op = next().v;
+      val = op === '!' ? factorial(val) : val / 100;
+    }
+    return val;
+  }
+
+  function applyFn(name, x) {
+    const toRad = v => degMode ? (v * Math.PI) / 180 : v;
+    const fromRad = v => degMode ? (v * 180) / Math.PI : v;
+    switch (name) {
+      case 'sin': return Math.sin(toRad(x));
+      case 'cos': return Math.cos(toRad(x));
+      case 'tan': {
+        if (degMode && Math.abs(((x % 180) + 180) % 180 - 90) < 1e-12) return Infinity;
+        return Math.tan(toRad(x));
+      }
+      case 'asin': return fromRad(Math.asin(x));
+      case 'acos': return fromRad(Math.acos(x));
+      case 'atan': return fromRad(Math.atan(x));
+      case 'sinh': return Math.sinh(x);
+      case 'cosh': return Math.cosh(x);
+      case 'tanh': return Math.tanh(x);
+      case 'log':  return Math.log10(x);
+      case 'log2': return Math.log2(x);
+      case 'ln':   return Math.log(x);
+      case 'exp':  return Math.exp(x);
+      case 'sqrt': return Math.sqrt(x);
+      case 'cbrt': return Math.cbrt(x);
+      case 'abs':  return Math.abs(x);
+      default: throw new Error('Fn');
+    }
+  }
+
+  function parsePrimary() {
+    const tok = peek();
+    if (!tok) throw new Error('EOF');
+    if (tok.t === 'num') { next(); return tok.v; }
+    if (tok.t === 'fn') {
+      const fname = next().v;
+      let arg;
+      if (peek() && peek().t === 'op' && peek().v === '(') {
+        next();
+        arg = parseAdd();
+        if (peek() && peek().t === 'op' && peek().v === ')') next();
+      } else {
+        arg = parseUnary();
+      }
+      return applyFn(fname, arg);
+    }
+    if (tok.t === 'op' && tok.v === '(') {
+      next();
+      const val = parseAdd();
+      if (peek() && peek().t === 'op' && peek().v === ')') next();
+      return val;
+    }
+    throw new Error('Unexpected');
+  }
+
+  const res = parseAdd();
+  if (pos < expanded.length) throw new Error('Trailing');
+  return cleanFloat(res);
+}
+
+// ==================== UI UPDATE ====================
+function updateUI(isFinal = false) {
+  const exprEl = document.getElementById('exprDisplay');
+  exprEl.textContent = expr;
+  exprEl.scrollLeft = exprEl.scrollWidth;
+
+  if (!isFinal) {
+    if (!expr) {
+      currentVal = '0';
+      document.getElementById('subStat').textContent = '+0.00E0';
+    } else {
+      try {
+        const live = computeExpression(expr);
+        if (Number.isFinite(live)) {
+          currentVal = formatNumber(live);
+          document.getElementById('subStat').textContent = (live >= 0 ? '+' : '') + live.toExponential(2).toUpperCase();
+        }
+      } catch (e) {
+        // Keep last valid preview while user is mid-expression
+      }
+    }
+  }
+
+  renderDotDisplay(currentVal);
+  document.getElementById('sciPreview').textContent = `ANS: ${formatNumber(lastAns)}`;
+  document.getElementById('modeSubtitle').textContent = `SCI · ${degMode ? 'DEG' : 'RAD'} · ${secondMode ? '2ND' : '64-BIT'}`;
+
+  const memEl = document.getElementById('memBadge');
+  if (memory !== 0) {
+    memEl.textContent = `M: ${formatNumber(memory)}`;
+    memEl.classList.add('visible');
+  } else {
+    memEl.classList.remove('visible');
+  }
+
+  updateMiniMatrix(expr.length * 3 + Math.round(Math.abs(lastAns)));
+}
+
+// ==================== INPUT HANDLERS ====================
+function appendChar(ch) {
+  haptic(10);
+  if (justEvaluated) {
+    expr = '';
+    justEvaluated = false;
+  }
+  expr += ch;
+  updateUI();
+}
+
+function appendOp(op) {
+  haptic(12);
+  if (justEvaluated) {
+    expr = String(lastAns);
+    justEvaluated = false;
+  }
+  if (!expr && (op === '+' || op === '−')) {
+    expr = op;
+  } else if (expr) {
+    expr += op;
+  }
+  updateUI();
+}
+
+function appendFunc(fn) {
+  if (justEvaluated) {
+    expr = fn + String(lastAns) + ')';
+    justEvaluated = false;
+  } else {
+    expr += fn;
+  }
+  updateUI();
+}
+
+function appendPostfix(p) {
+  if (justEvaluated) {
+    expr = String(lastAns) + p;
+    justEvaluated = false;
+  } else if (expr) {
+    expr += p;
+  }
+  updateUI();
+}
+
+function applyUnary(prefix) {
+  if (justEvaluated) {
+    expr = prefix + String(lastAns) + ')';
+    justEvaluated = false;
+  } else if (expr) {
+    expr = prefix + expr + ')';
+  } else {
+    expr = prefix;
+  }
+  updateUI();
+}
+
+function toggleSign() {
+  haptic(12);
+  if (justEvaluated) {
+    lastAns = -lastAns;
+    expr = String(lastAns);
+    currentVal = formatNumber(lastAns);
+    updateUI(true);
+    return;
+  }
+  if (!expr) { expr = '−'; }
+  else if (expr.startsWith('−') || expr.startsWith('-')) { expr = expr.slice(1); }
+  else { expr = '−(' + expr + ')'; }
+  updateUI();
+}
+
+function backspace() {
+  haptic(10);
+  if (justEvaluated) { clearAll(); return; }
+  const multi = ['asin(', 'acos(', 'atan(', 'sinh(', 'cosh(', 'tanh(', 'cbrt(', 'log2(', 'sin(', 'cos(', 'tan(', 'log(', 'exp(', 'abs(', 'ln(', 'Ans', '×10^'];
+  for (const m of multi) {
+    if (expr.endsWith(m)) {
+      expr = expr.slice(0, -m.length);
+      updateUI();
+      return;
+    }
+  }
+  expr = expr.slice(0, -1);
+  updateUI();
+}
+
+function clearAll() {
+  haptic(16);
+  expr = '';
+  currentVal = '0';
+  justEvaluated = false;
+  document.getElementById('dispStatus').textContent = 'Scientific Display';
+  updateUI();
+}
+
+function evaluateExpr() {
+  haptic(20);
+  if (!expr) return;
+  try {
+    const val = computeExpression(expr);
+    if (Number.isNaN(val)) throw new Error('Math');
+    const formatted = formatNumber(val);
+    history.unshift({ expr: expr, res: formatted, raw: val });
+    if (history.length > 40) history.pop();
+    try { localStorage.setItem('novacalc_hist_v1', JSON.stringify(history)); } catch (e) {}
+    lastAns = val;
+    currentVal = formatted;
+    justEvaluated = true;
+    document.getElementById('dispStatus').textContent = 'Result';
+    document.getElementById('subStat').textContent = (val >= 0 ? '+' : '') + (Number.isFinite(val) ? val.toExponential(3).toUpperCase() : 'INF');
+    updateUI(true);
+  } catch (e) {
+    currentVal = 'Error';
+    document.getElementById('dispStatus').textContent = 'Syntax / Domain Error';
+    renderDotDisplay('Error');
+    justEvaluated = true;
+  }
+}
+
+function toggleAngle() {
+  haptic(12);
+  degMode = !degMode;
+  const btn = document.getElementById('angleBtn');
+  btn.textContent = degMode ? 'DEG' : 'RAD';
+  updateUI();
+}
+
+function toggleSecond() {
+  haptic(12);
+  secondMode = !secondMode;
+  document.getElementById('secondBtn').classList.toggle('active', secondMode);
+  renderSciGrid();
+  updateUI();
+}
+
+function memAction(act) {
+  haptic(12);
+  let val = 0;
+  try { val = expr ? computeExpression(expr) : lastAns; } catch (e) { val = lastAns; }
+  if (!Number.isFinite(val)) val = 0;
+  if (act === 'M+') {
+    memory = cleanFloat(memory + val);
+    showToast(`M = ${formatNumber(memory)}`);
+  } else if (act === 'MR') {
+    if (justEvaluated) { expr = ''; justEvaluated = false; }
+    expr += String(memory);
+  } else if (act === 'MC') {
+    memory = 0;
+    showToast('Memory Cleared');
+  }
+  updateUI();
+}
+
+function copyResult() {
+  haptic(10);
+  const txt = currentVal.replace(/,/g, '');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).catch(() => {});
+  }
+  showToast(`Copied: ${currentVal}`);
+}
+
+function openHistory() {
+  haptic(12);
+  const list = document.getElementById('historyList');
+  if (!history.length) {
+    list.innerHTML = '<div style="text-align:center;color:rgba(215,204,244,0.5);padding:24px 0;font-size:13px;">No calculations yet</div>';
+  } else {
+    list.innerHTML = history.map((h, idx) => `
+      <div class="hist-item" onclick="loadHistory(${idx})">
+        <div class="hist-expr">${h.expr}</div>
+        <div class="hist-res">= ${h.res}</div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('historyBackdrop').classList.add('open');
+}
+
+function closeHistory() {
+  document.getElementById('historyBackdrop').classList.remove('open');
+}
+
+function loadHistory(idx) {
+  haptic(10);
+  const item = history[idx];
+  if (item) {
+    expr = item.expr;
+    justEvaluated = false;
+    updateUI();
+  }
+  closeHistory();
+}
+
+function clearHistory() {
+  haptic(14);
+  history = [];
+  try { localStorage.removeItem('novacalc_hist_v1'); } catch (e) {}
+  openHistory();
+}
+
+// Keyboard support
+document.addEventListener('keydown', e => {
+  if (e.key >= '0' && e.key <= '9') appendChar(e.key);
+  else if (e.key === '.') appendChar('.');
+  else if (e.key === '+') appendOp('+');
+  else if (e.key === '-') appendOp('−');
+  else if (e.key === '*') appendOp('×');
+  else if (e.key === '/') { e.preventDefault(); appendOp('÷'); }
+  else if (e.key === '^') appendOp('^');
+  else if (e.key === '(' || e.key === ')') appendChar(e.key);
+  else if (e.key === 'Enter' || e.key === '=') evaluateExpr();
+  else if (e.key === 'Backspace') backspace();
+  else if (e.key === 'Escape') clearAll();
+});
+
+// Boot
+initMiniMatrix();
+renderSciGrid();
+renderDotDisplay('0');
+</script>
+</body>
+</html>
